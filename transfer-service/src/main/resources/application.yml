@@ -1,0 +1,47 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: transfer-service
+  cloud:
+    config:
+      enabled: false
+  datasource:
+    url: jdbc:h2:file:D:/aarroub-wijdane-examen-sd-enset/data/transfers
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  h2:
+    console:
+      enabled: true
+  ai:
+    mcp:
+      server:
+        enabled: false
+
+eureka:
+  client:
+    enabled: false
+
+axon:
+  axonserver:
+    servers: localhost:8124
+  serializer:
+    general: jackson
+    events: jackson
+    messages: jackson
+  eventhandling:
+    processors:
+      transfer-group:
+        mode: tracking
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
