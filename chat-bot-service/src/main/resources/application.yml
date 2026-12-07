@@ -4,9 +4,8 @@ server:
 spring:
   application:
     name: chat-bot-service
-  cloud:
-    config:
-      enabled: false
+  config:
+    import: "configserver:${CONFIG_URL:http://localhost:9999}"
   ai:
     ollama:
       base-url: http://localhost:11434
@@ -32,9 +31,6 @@ spring:
               url: http://localhost:8082
               sse-endpoint: /sse
 
-eureka:
-  client:
-    enabled: false
 
 management:
   endpoints:
