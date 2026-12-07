@@ -7,9 +7,6 @@ services:
     environment:
       AXONIQ_AXONSERVER_STANDALONE: "true"
       AXONIQ_AXONSERVER_HOSTNAME: axonserver
-    ports:
-      - "127.0.0.1:8024:8024"
-      - "127.0.0.1:8124:8124"
     volumes:
       - ./docker-data/axon/data:/axonserver/data
       - ./docker-data/axon/events:/axonserver/events
@@ -21,8 +18,6 @@ services:
       context: .
       dockerfile: discovery-service/Dockerfile
     image: enset-banking/discovery-service:1.0.0
-    ports:
-      - "127.0.0.1:8761:8761"
     restart: unless-stopped
 
   config-service:
@@ -30,8 +25,6 @@ services:
       context: .
       dockerfile: config-service/Dockerfile
     image: enset-banking/config-service:1.0.0
-    ports:
-      - "127.0.0.1:9999:9999"
     environment:
       CONFIG_REPO: file:/config-repo/
       EUREKA_URL: http://discovery-service:8761/eureka/
@@ -46,8 +39,6 @@ services:
       context: .
       dockerfile: beneficiary-service/Dockerfile
     image: enset-banking/beneficiary-service:1.0.0
-    ports:
-      - "127.0.0.1:8081:8081"
     environment:
       CONFIG_URL: http://config-service:9999
       EUREKA_URL: http://discovery-service:8761/eureka/
@@ -66,8 +57,6 @@ services:
       context: .
       dockerfile: transfer-service/Dockerfile
     image: enset-banking/transfer-service:1.0.0
-    ports:
-      - "127.0.0.1:8082:8082"
     environment:
       CONFIG_URL: http://config-service:9999
       EUREKA_URL: http://discovery-service:8761/eureka/
@@ -86,8 +75,6 @@ services:
       context: .
       dockerfile: chat-bot-service/Dockerfile
     image: enset-banking/chat-bot-service:1.0.0
-    ports:
-      - "127.0.0.1:8083:8083"
     environment:
       CONFIG_URL: http://config-service:9999
       EUREKA_URL: http://discovery-service:8761/eureka/
@@ -107,6 +94,8 @@ services:
     ports:
       - "127.0.0.1:8888:8888"
     environment:
+      BANK_ADMIN_PASSWORD: "${BANK_ADMIN_PASSWORD:-}"
+      BANK_READER_PASSWORD: "${BANK_READER_PASSWORD:-}"
       CONFIG_URL: http://config-service:9999
       EUREKA_URL: http://discovery-service:8761/eureka/
     depends_on:
@@ -121,6 +110,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        VITE_API_URL: "/"
     image: enset-banking/frontend:1.0.0
     ports:
       - "127.0.0.1:5173:80"

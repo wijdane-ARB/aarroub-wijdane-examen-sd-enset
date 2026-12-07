@@ -14,6 +14,9 @@ spring:
         connect-timeout: 10000
         response-timeout: 300s
 
+      default-filters:
+        - RemoveRequestHeader=Authorization
+
       routes:
         - id: beneficiary-route
           uri: lb://beneficiary-service
