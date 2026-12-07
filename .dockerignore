@@ -1,0 +1,15 @@
+.git
+.idea
+**/node_modules
+**/dist
+**/*.iml
+**/*.log
+**/target/**
+!**/target/*-1.0.0.jar
+data
+docker-data
+screenshots
+docs
+.env
+**/.env
+**/application-secret.yml

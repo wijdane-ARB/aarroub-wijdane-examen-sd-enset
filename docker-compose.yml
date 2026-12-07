@@ -1,0 +1,129 @@
+name: enset-banking
+
+services:
+
+  axonserver:
+    image: axoniq/axonserver:2024.2.0
+    environment:
+      AXONIQ_AXONSERVER_STANDALONE: "true"
+      AXONIQ_AXONSERVER_HOSTNAME: axonserver
+    ports:
+      - "127.0.0.1:8024:8024"
+      - "127.0.0.1:8124:8124"
+    volumes:
+      - ./docker-data/axon/data:/axonserver/data
+      - ./docker-data/axon/events:/axonserver/events
+      - ./docker-data/axon/config:/axonserver/config
+    restart: unless-stopped
+
+  discovery-service:
+    build:
+      context: .
+      dockerfile: discovery-service/Dockerfile
+    image: enset-banking/discovery-service:1.0.0
+    ports:
+      - "127.0.0.1:8761:8761"
+    restart: unless-stopped
+
+  config-service:
+    build:
+      context: .
+      dockerfile: config-service/Dockerfile
+    image: enset-banking/config-service:1.0.0
+    ports:
+      - "127.0.0.1:9999:9999"
+    environment:
+      CONFIG_REPO: file:/config-repo/
+      EUREKA_URL: http://discovery-service:8761/eureka/
+    volumes:
+      - ./config-repo:/config-repo:ro
+    depends_on:
+      - discovery-service
+    restart: on-failure
+
+  beneficiary-service:
+    build:
+      context: .
+      dockerfile: beneficiary-service/Dockerfile
+    image: enset-banking/beneficiary-service:1.0.0
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      CONFIG_URL: http://config-service:9999
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      AXON_AXONSERVER_SERVERS: axonserver:8124
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/beneficiaries
+    volumes:
+      - ./docker-data/beneficiaries:/data
+    depends_on:
+      - axonserver
+      - config-service
+      - discovery-service
+    restart: on-failure
+
+  transfer-service:
+    build:
+      context: .
+      dockerfile: transfer-service/Dockerfile
+    image: enset-banking/transfer-service:1.0.0
+    ports:
+      - "127.0.0.1:8082:8082"
+    environment:
+      CONFIG_URL: http://config-service:9999
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      AXON_AXONSERVER_SERVERS: axonserver:8124
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/transfers
+    volumes:
+      - ./docker-data/transfers:/data
+    depends_on:
+      - axonserver
+      - config-service
+      - discovery-service
+    restart: on-failure
+
+  chat-bot-service:
+    build:
+      context: .
+      dockerfile: chat-bot-service/Dockerfile
+    image: enset-banking/chat-bot-service:1.0.0
+    ports:
+      - "127.0.0.1:8083:8083"
+    environment:
+      CONFIG_URL: http://config-service:9999
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      SPRING_AI_OLLAMA_BASE_URL: http://host.docker.internal:11434
+      SPRING_AI_MCP_CLIENT_SSE_CONNECTIONS_BENEFICIARIES_URL: http://beneficiary-service:8081
+      SPRING_AI_MCP_CLIENT_SSE_CONNECTIONS_TRANSFERS_URL: http://transfer-service:8082
+    depends_on:
+      - beneficiary-service
+      - transfer-service
+    restart: on-failure
+
+  gateway-service:
+    build:
+      context: .
+      dockerfile: gateway-service/Dockerfile
+    image: enset-banking/gateway-service:1.0.0
+    ports:
+      - "127.0.0.1:8888:8888"
+    environment:
+      CONFIG_URL: http://config-service:9999
+      EUREKA_URL: http://discovery-service:8761/eureka/
+    depends_on:
+      - discovery-service
+      - config-service
+      - beneficiary-service
+      - transfer-service
+      - chat-bot-service
+    restart: on-failure
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: enset-banking/frontend:1.0.0
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - gateway-service
+    restart: unless-stopped
