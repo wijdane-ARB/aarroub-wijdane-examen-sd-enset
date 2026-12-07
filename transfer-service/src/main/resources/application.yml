@@ -22,7 +22,15 @@ spring:
   ai:
     mcp:
       server:
-        enabled: false
+        enabled: true
+        name: transfer-service
+        version: 1.0.0
+        type: SYNC
+        stdio: false
+        sse-endpoint: /sse
+        sse-message-endpoint: /mcp/message
+        capabilities:
+          tool: true
 
 eureka:
   client:
@@ -44,4 +52,4 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,mappings,conditions
