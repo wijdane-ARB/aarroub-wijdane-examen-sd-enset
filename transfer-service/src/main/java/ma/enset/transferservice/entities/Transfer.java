@@ -48,6 +48,7 @@ public class Transfer {
     public String getSourceRib() { return sourceRib; }
     public BigDecimal getAmount() { return amount; }
     public String getDescription() { return description; }
+    @com.fasterxml.jackson.annotation.JsonFormat(shape = com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING)
     public Instant getDate() { return date; }
     public TransferType getType() { return type; }
     public TransferStatus getStatus() { return status; }
